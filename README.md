@@ -41,63 +41,92 @@ Two separate $4$ layer boards:
 
 <img src="images/RX-PCB-design.png" alt="pcb design" width="390" /><img src="images/RX-PCB.png" alt="pcb" width="405" />
 
-## Design updates (November 2026)
-- **JLCPCB stock swaps:** 12 MHz crystal → YXC X322512MMB4SI; laser arm switch SW3 → C&K JS202011CQN; J2 / TX J4 → Würth 2.54 mm headers; USB-C → HH 16P TYPE-C (Y495); SWD header → FTSH-105-01-F-DV-K.
-- **RX optical front end:** TIA gain R15 = 10 kΩ with C28 = 10 pF; adaptive comparator threshold (R13 = 100 kΩ from TIA_OUT, R12 = 2.2 MΩ, C25 = 10 nF); hysteresis via R16 = 1 kΩ and R17 = 470 kΩ.
-- **Protection and indicators:** host 5 V input TVS (TX D2 SMF5.0A, RX D3 CESD5V0D3); red power LED on +3V3_DIG (TX R15/D1, RX R19/D2); 10 µF bulk capacitor on the TX 5 V rail (C26).
-- **10 MHz reference:** 33 Ω series source termination at each SiT5346 output (TX R14, RX R18; oscillator side net `REF_10M_SRC`).
-- **Decoupling:** two extra 100 nF 0402 capacitors on RX (C30 at IOVDD pin 45, C31 at VREG_VIN pin 49). The RP2354A core-supply (DVDD) decoupling still needs a manual fan-out rework, since there is no room near those pins without rerouting.
-- **Test points:** RX TP1 = TIA_OUT, TP2 = COMP_THRESHOLD (bottom side), TP3 = RX_DATA_DIG; TX TP1 = LASER_DATA_3V3. Laser power/data and GND are also on the TX J4 header pins.
-- **Silkscreen:** bottom-side pin names for J2, JP1 (USB / HOST), J4, J5/J6, test points, and board name/revision. SW3 is marked **ARM** (slider toward the top end, pin 1) and **SAFE**, per the C&K JS circuit diagram; confirm with a meter before first laser use.
-- **Panelization:** copper-to-edge clearance raised to 0.4 mm for V-scoring. The RX outline was widened by 2.5 mm on the left (header side, no copper), so both boards are 52.09 × 40.0 mm and V-score lines line up. Panel options (all 2×2, V-scored, 5 mm rails with tooling holes and fiducials):
-  - `Manufacturing/TXRX_1x2_panel`: one row, TX left and RX right (about 104.2 × 50.0 mm). One panel gives one TX/RX pair.
-  - `Manufacturing/TXRX_panel`: mixed panel, top row 2× TX and bottom row 2× RX (about 104.2 × 90.0 mm). One panel gives two TX/RX pairs.
-  - `Manufacturing/TX/panel` and `Manufacturing/RX/panel`: single-design panels, 4 boards each.
-- **Manufacturing:** JLCPCB-format BOM and CPL files (single board and panel) are in `Manufacturing/TX` and `Manufacturing/RX`. The SiT5346 is sourced and fitted separately, so it is left out of those files.
-- **Optical (not on the PCB):** fit a 650 nm band-pass (or red) filter and a short black tube over the BPW34 to reject ambient light.
+## Technical Design Overview
 
-## Design updates (December 2026, rev 1.3)
-Engineering review of rev 1.1 (git commit `231c4b7`); all changes are applied directly to the project files. Rev 1.1 can be restored from that commit.
-- **Power distribution (both boards):** +3V3_DIG copper plane on In2, GND pour on B.Cu, a via into the plane at every 3.3 V decoupling capacitor and at the MCU supply pins (in the channel between the QFN pad row and the exposed pad). Every MCU supply pin is within 0.6–4.2 mm of a plane via, except RX pin 38 (7.2 mm). Supply tracks widened wherever clearance allows. Capacitor positions are unchanged.
-- **Core supply:** RX has a 0.6 mm +1V1 "U" through DVDD pins 6/23/39 inside the QFN pad row, fed from the regulator output on B.Cu (VREG_FB keeps its own sense trace); TX has an added In2 link from output capacitor C4 to the pin 39 branch.
-- **Laser modulation line (TX):** R16, 0 Ω 0603 (JLCPCB C21189), in series between the buffer/R11 node and J4 pin 3 (net `LASER_DATA_OUT`). Replace by 1 kΩ if the module is back-powered through its modulation input.
-- **SiT5346 straps (unpopulated, 10 kΩ 0603):** OE pull-up – TX R17, RX R20 (fit for a hardware output-enable ordering code); A0 pull-down – TX R18, RX R21 (fit to get I²C address 0x62 instead of 0x6A on an A0-pin part). Left open, the boards behave as before. Flagged DNP, not in BOM/CPL.
-- **Optional bottom-side 0402 pads (unpopulated, board-only):** at the DVDD pins (TX C101–C103, RX C101–C103; 100 nF) and at RX VREG_VIN (C104; 4.7 µF).
-- **RP2354A footprint:** the four corner thermal vias under the solder-paste windows were removed (5 remain); library footprint updated.
-- **L1 polarity:** the footprint's silkscreen dot (pad 2, +1V1) agrees with the RP2350 datasheet's reference circuit.
-- **Other routing changes:** TX `HOST_I2C_SDA` runs on B.Cu below Y3; RX In2 `+3V3_ANA` jumper shifted 0.6 mm under the MCU; TX in-package 3.3 V link between the pin 11/20 and pin 44/45/49/53 groups removed (both groups have their own plane via).
-- **Not changed:** component positions and values, RX front-end values (R12 stays 2.2 MΩ), SiT5346 MPN field (still "TBD").
-- **Validation:** KiCad 10.0.6 ERC/DRC with schematic parity – 0 errors, 0 violations, 0 unconnected on both boards; In1, In2 and B.Cu planes are each one piece. No hardware has been built or tested.
-- **Manufacturing:** all Gerber/drill/BOM/CPL files and all four panels were regenerated from the rev 1.3 boards (bottom silkscreen reads "rev 1.3 2026-12"). The only BOM/CPL change against rev 1.1 is TX R16. All 39 JLCPCB parts were in stock on 2026-12-13; RP2354A (min. 8) and USBLC6-2SC6 (min. 71) are pre-order parts; the SiT5346 is not in JLCPCB's library.
-- **Before ordering:** look at both boards once in KiCad (the layout edits were scripted), check part rotations and that the L1 dot lands on the silkscreen dot in JLCPCB's placement preview, fix the SiT5346 ordering code and sourcing, and read the exact laser-module datasheet (the closest published sibling is limited to 100 kHz modulation).
+### Power Distribution and PCB Stackup
 
-## Library:
-### Pre-built Components Compatibility Verfication:
+Both TX and RX boards use a four-layer PCB architecture:
 
-Verified: Symbol and Footprint compatibility: 
+- **Layer 1 (F.Cu):** Component placement, signal routing and power distribution.
+- **Layer 2 (In1.Cu):** Dedicated ground plane.
+- **Layer 3 (In2.Cu):** 3.3 V digital power plane and additional routing.
+- **Layer 4 (B.Cu):** Ground copper pour and additional routing.
 
-1. RP2354A  ✓
-2. AP2112K-3.3  ✓
-3. SN74AHCT1G125DBVR  ✓
-4. TPS22919DCKR  ✓
-5. USBLC6-2SC6  ✓
-7. REF2033  ✓
-8. SMF5.0A TVS (Diode_SMD:D_SOD-123F, TX)  ✓
-9. CESD5V0D3 TVS (Diode_SMD:D_SOD-323, RX)  ✓
-10. KT-0603R red LED (LED_SMD:LED_0603_1608Metric)  ✓
+Power distribution is implemented using widened supply traces, dedicated copper planes, local decoupling capacitors and ground stitching vias to improve power integrity and minimize electrical noise.
 
-### Costum Components:
+Both boards support USB-C or external 5 V power through a source-selection jumper. The RX board includes a dedicated low-noise 3.3 V analog regulator to supply the optical front end.
 
-1. SiT5346 ✓
-2. OPA320  ✓
-3. TLV3201 ✓
-4. BPW34 (custom footprint)  ✓
-5. TPS7A2033  (customed symbol) ✓
-6. ABM8-272-T3_3225 (custom footprint), fitted with YXC X322512MMB4SI (12 MHz, 10 pF; replaces ABM8-272-T3)  ✓
-7. AOTA-B201610S3R3-101-T (custom footprint) ✓
-8. SW_CK_JS202011CQN_as_DPST (custom footprint) for C&K JS202011CQN slide switch (replaces ES22MCBE) ✓
-9. Würth 61300311121, 1×3 2.54 mm header (replaces B3B-PH-K-S) ✓
-10. Würth 61300811121, 1×8 2.54 mm header (replaces B8B-PH-K-S) ✓
-11. ARD-LASER-MDI650-1-5 ✓
-12. FTSH-105-01-F-DV-K (replaces FTSH-105-01-L-DV-K, same footprint) ✓
-13. HH 16P TYPE-C (Y495), LCSC C52209111 (replaces USB4105-GF-A) ✓
+Additional bottom-side capacitor footprints are provided near the RP2354A core-supply pins for optional local decoupling during prototype bring-up.
+
+### Optical Transmitter (TX)
+
+The transmitter uses an RP2354A microcontroller to generate 100 kbit/s RZ-OOK modulation for a 650 nm laser module.
+
+- SN74AHCT1G125 buffer for 3.3 V to 5 V logic translation.
+- TPS22919 load switch for laser power control.
+- Independent hardware SAFE/ARM switch controlling laser power enable and modulation output.
+- Pull-up and pull-down resistors defining default operating states.
+- Series resistor in the modulation path for optional signal conditioning and current limiting.
+
+The hardware safety architecture is designed to prevent laser activation in the SAFE position independently of firmware control.
+
+### Optical Receiver (RX)
+
+The receiver converts incoming optical signals into digital pulses using a three-stage analog front end:
+
+- **Photodetection:** Reverse-biased BPW34 silicon photodiode.
+- **Transimpedance amplification:** OPA320 with a 10 kΩ feedback resistor, 10 pF compensation capacitor and nominal 1.65 V bias.
+- **Digital signal recovery:** TLV3201 comparator with an adaptive average-tracking threshold and hysteresis.
+
+An additional filtered analog output is connected to the RP2354A ADC for optical signal-level monitoring.
+
+A 650 nm optical band-pass filter and a short black shielding tube are recommended to reduce ambient-light interference and prevent receiver saturation.
+
+### Precision Clock and Timing
+
+Both boards incorporate:
+
+- A 12 MHz crystal for the RP2354A system clock.
+- A 10 MHz SiT5346 DCTCXO precision frequency reference.
+- I²C-based oscillator frequency control.
+- A dedicated 1 PPS output generated by the RP2354A.
+- 33 Ω source termination on the precision reference clock output.
+- Optional configuration resistors for oscillator output enable and I²C address selection.
+
+The precision reference architecture supports the project's timing and synchronization requirements. Phase synchronization between the boards must be implemented through an appropriate synchronization mechanism.
+
+### Protection and Debugging
+
+Both boards include:
+
+- USB ESD protection.
+- External 5 V input transient protection.
+- Power status LED.
+- SWD programming and debugging interface.
+- USB boot and hardware reset controls.
+- Host and debug UART interfaces.
+- Dedicated optical signal test points.
+
+The RX board provides test points for the TIA output, comparator threshold and recovered digital signal. The TX board provides access to the laser modulation signal through a dedicated test point.
+
+### PCB Manufacturing and Assembly
+
+Both PCBs measure approximately 52.09 × 40.0 mm and are designed for cost-effective four-layer manufacturing and assembly through JLCPCB.
+
+The manufacturing directory includes:
+
+- Gerber and drill files.
+- JLCPCB-compatible BOM files.
+- Component placement (CPL) files.
+- Individual TX and RX manufacturing files.
+- Individual and combined V-scored PCB panels.
+
+The SiT5346 precision oscillator is sourced and assembled separately. Optional configuration and decoupling components are excluded from the standard assembly BOM.
+
+### Design Validation
+
+Both boards have undergone schematic and PCB design-rule verification using KiCad, with the reported results showing zero ERC errors, zero DRC violations and zero unintended unconnected nets.
+
+The design targets reliable 100 kbit/s optical communication over approximately 5 meters under controlled indoor conditions, while maintaining low manufacturing cost and meeting precision timing requirements.
+
+Physical hardware validation, optical link characterization and bit-error-rate measurements remain necessary to confirm system performance.
