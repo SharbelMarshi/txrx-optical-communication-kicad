@@ -21,6 +21,7 @@
 "R8,R11","2","10 kΩ","Resistor_SMD:R_0603_1608Metric","UNI-ROYAL","Resistor","0603WAF1002T5E","C25804"
 "R9,R10","2","100 kΩ","Resistor_SMD:R_0603_1608Metric","UNI-ROYAL","Resistor","0603WAF1003T5E","C25803"
 "R12,R13","2","4.7 kΩ","Resistor_SMD:R_0603_1608Metric","UNI-ROYAL","Resistor","0603WAF4701T5E","C23162"
+"R16","1","0 Ω","Resistor_SMD:R_0603_1608Metric","UNI-ROYAL","Series resistor in the laser modulation line. 0 Ω by default; 1 kΩ limits current into an unpowered module","0603WAF0000T5E","C21189"
 "SW1","1","SW_RESET","Button_Switch_SMD:SW_SPST_PTS645Sx43SMTR92","C&K","Push button switch, generic, two pins","PTS645SM43SMTR92 LFS","C221880"
 "SW2","1","USB_BOOT","Button_Switch_SMD:SW_SPST_PTS645Sx43SMTR92","C&K","Push button switch, generic, two pins","PTS645SM43SMTR92 LFS","C221880"
 "SW3","1","SW_DPST","fsoc_footprints:SW_CK_JS202011CQN_as_DPST","C&K","C&K JS202011CQN DPDT slide switch wired as DPST (laser ARM switch)","JS202011CQN","C221663"

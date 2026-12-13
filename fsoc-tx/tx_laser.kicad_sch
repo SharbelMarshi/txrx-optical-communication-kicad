@@ -1941,6 +1941,26 @@
 		)
 		(uuid "fa842ac7-9080-405c-af1e-f72ed6630783")
 	)
+	(label "LASER_DATA_OUT"
+		(at 130.81 102.87 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "1d5d7444-5ffb-5aba-aff8-928599219d4d")
+	)
+	(label "LASER_DATA_5V"
+		(at 130.81 95.25 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "dbb05607-d42b-5448-b8ba-f4ff5c6cdd60")
+	)
 	(label "LASER_MODULE_5V"
 		(at 219.71 90.17 180)
 		(effects
@@ -1971,7 +1991,7 @@
 		)
 		(uuid "28f080d0-61a4-42c6-b662-f93edcd92112")
 	)
-	(label "LASER_DATA_5V"
+	(label "LASER_DATA_OUT"
 		(at 219.71 95.25 180)
 		(effects
 			(font
@@ -1991,7 +2011,7 @@
 		)
 		(uuid "ded452c0-b721-4117-aa3c-bbacbae35c37")
 	)
-	(label "LASER_DATA_5V"
+	(label "LASER_DATA_OUT"
 		(at 208.28 111.76 180)
 		(effects
 			(font
@@ -2033,6 +2053,121 @@
 			(justify right)
 		)
 		(uuid "d727b4d3-6e4f-4e6a-8205-e0564d48e62d")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 130.81 99.06 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "bc9fcb46-1d16-59fe-870a-cbf9e89f9616")
+		(property "Reference" "R16"
+			(at 133.35 97.7899 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "0 Ω"
+			(at 133.35 100.3299 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 129.032 99.06 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 130.81 99.06 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Series resistor in the laser modulation line. 0 Ω by default; 1 kΩ limits current into an unpowered module"
+			(at 130.81 99.06 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 130.81 99.06 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "0603WAF0000T5E"
+			(at 130.81 99.06 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "JLCPCB Part" "C21189"
+			(at 130.81 99.06 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "10e2d284-a909-55ab-9123-268b906955b9")
+		)
+		(pin "1"
+			(uuid "18049d6c-d09d-5b64-8359-77c016459f3f")
+		)
+		(instances
+			(project "fsoc-tx"
+				(path "/d92cb11a-a3ee-43a3-bd30-881774176ced/f34fc6f9-8578-4c51-b563-9197629d870c"
+					(reference "R16")
+					(unit 1)
+				)
+			)
+		)
 	)
 	(symbol
 		(lib_id "power:GND")

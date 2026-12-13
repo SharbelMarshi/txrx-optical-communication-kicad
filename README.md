@@ -56,6 +56,21 @@ Two separate $4$ layer boards:
 - **Manufacturing:** JLCPCB-format BOM and CPL files (single board and panel) are in `Manufacturing/TX` and `Manufacturing/RX`. The SiT5346 is sourced and fitted separately, so it is left out of those files.
 - **Optical (not on the PCB):** fit a 650 nm band-pass (or red) filter and a short black tube over the BPW34 to reject ambient light.
 
+## Design updates (December 2026, rev 1.3)
+Engineering review of rev 1.1 (git commit `231c4b7`); all changes are applied directly to the project files. Rev 1.1 can be restored from that commit.
+- **Power distribution (both boards):** +3V3_DIG copper plane on In2, GND pour on B.Cu, a via into the plane at every 3.3 V decoupling capacitor and at the MCU supply pins (in the channel between the QFN pad row and the exposed pad). Every MCU supply pin is within 0.6–4.2 mm of a plane via, except RX pin 38 (7.2 mm). Supply tracks widened wherever clearance allows. Capacitor positions are unchanged.
+- **Core supply:** RX has a 0.6 mm +1V1 "U" through DVDD pins 6/23/39 inside the QFN pad row, fed from the regulator output on B.Cu (VREG_FB keeps its own sense trace); TX has an added In2 link from output capacitor C4 to the pin 39 branch.
+- **Laser modulation line (TX):** R16, 0 Ω 0603 (JLCPCB C21189), in series between the buffer/R11 node and J4 pin 3 (net `LASER_DATA_OUT`). Replace by 1 kΩ if the module is back-powered through its modulation input.
+- **SiT5346 straps (unpopulated, 10 kΩ 0603):** OE pull-up – TX R17, RX R20 (fit for a hardware output-enable ordering code); A0 pull-down – TX R18, RX R21 (fit to get I²C address 0x62 instead of 0x6A on an A0-pin part). Left open, the boards behave as before. Flagged DNP, not in BOM/CPL.
+- **Optional bottom-side 0402 pads (unpopulated, board-only):** at the DVDD pins (TX C101–C103, RX C101–C103; 100 nF) and at RX VREG_VIN (C104; 4.7 µF).
+- **RP2354A footprint:** the four corner thermal vias under the solder-paste windows were removed (5 remain); library footprint updated.
+- **L1 polarity:** the footprint's silkscreen dot (pad 2, +1V1) agrees with the RP2350 datasheet's reference circuit.
+- **Other routing changes:** TX `HOST_I2C_SDA` runs on B.Cu below Y3; RX In2 `+3V3_ANA` jumper shifted 0.6 mm under the MCU; TX in-package 3.3 V link between the pin 11/20 and pin 44/45/49/53 groups removed (both groups have their own plane via).
+- **Not changed:** component positions and values, RX front-end values (R12 stays 2.2 MΩ), SiT5346 MPN field (still "TBD").
+- **Validation:** KiCad 10.0.6 ERC/DRC with schematic parity – 0 errors, 0 violations, 0 unconnected on both boards; In1, In2 and B.Cu planes are each one piece. No hardware has been built or tested.
+- **Manufacturing:** all Gerber/drill/BOM/CPL files and all four panels were regenerated from the rev 1.3 boards (bottom silkscreen reads "rev 1.3 2026-12"). The only BOM/CPL change against rev 1.1 is TX R16. All 39 JLCPCB parts were in stock on 2026-12-13; RP2354A (min. 8) and USBLC6-2SC6 (min. 71) are pre-order parts; the SiT5346 is not in JLCPCB's library.
+- **Before ordering:** look at both boards once in KiCad (the layout edits were scripted), check part rotations and that the L1 dot lands on the silkscreen dot in JLCPCB's placement preview, fix the SiT5346 ordering code and sourcing, and read the exact laser-module datasheet (the closest published sibling is limited to 100 kHz modulation).
+
 ## Library:
 ### Pre-built Components Compatibility Verfication:
 
